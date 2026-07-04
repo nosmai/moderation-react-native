@@ -1,0 +1,86 @@
+import java.net.URI
+
+buildscript {
+  ext.ModerationReactNative = [
+    // The native SDK AAR ships Kotlin 2.2.0 metadata, so the consuming build
+    // must use Kotlin 2.2.0 or newer.
+    kotlinVersion: "2.2.0",
+    minSdkVersion: 24,
+    compileSdkVersion: 36
+  ]
+
+  ext.getExtOrDefault = { prop ->
+    if (rootProject.ext.has(prop)) {
+      return rootProject.ext.get(prop)
+    }
+
+    return ModerationReactNative[prop]
+  }
+
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:8.7.2"
+    // noinspection DifferentKotlinGradleVersion
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
+  }
+}
+
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+apply plugin: "com.facebook.react"
+
+android {
+  namespace "com.nosmai.moderationreactnative"
+
+  compileSdkVersion getExtOrDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrDefault("minSdkVersion")
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+// The native SDK AAR (~100MB) is downloaded from the GitHub release at build
+// time, not committed. The plugin references it at compileOnly; the HOST APP
+// must add the same AAR at implementation scope (see README).
+def nosmaiAarVersion = "1.0.0"
+def nosmaiAar = file("libs/nosmai-detection.aar")
+
+tasks.register("downloadNosmaiAar") {
+  outputs.file(nosmaiAar)
+  onlyIf { !nosmaiAar.exists() }
+  doLast {
+    nosmaiAar.parentFile.mkdirs()
+    def url = "https://github.com/nosmai/moderation-sdk-android/releases/download/${nosmaiAarVersion}/nosmai-detection.aar"
+    logger.lifecycle("Nosmai: downloading SDK AAR -> ${nosmaiAar}")
+    new URI(url).toURL().withInputStream { input -> nosmaiAar.withOutputStream { it << input } }
+  }
+}
+
+tasks.matching { it.name.startsWith("compile") }.configureEach {
+  dependsOn("downloadNosmaiAar")
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+
+  // Native moderation SDK: compile against it; the host app provides it.
+  compileOnly files("libs/nosmai-detection.aar")
+
+  // CameraX, only needed for the live-camera path (host app provides it).
+  def camerax = "1.4.2"
+  compileOnly "androidx.camera:camera-core:${camerax}"
+  compileOnly "androidx.camera:camera-camera2:${camerax}"
+  compileOnly "androidx.camera:camera-lifecycle:${camerax}"
+  compileOnly "androidx.camera:camera-view:${camerax}"
+}
