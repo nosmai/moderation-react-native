@@ -19,7 +19,7 @@ Pod::Spec.new do |s|
 
   # The native moderation SDK (CocoaPods). It ships a static-library xcframework,
   # so this pod (and the host app) must be static.
-  s.dependency "NosmaiModerationSDK", "~> 1.0.1"
+  s.dependency "NosmaiModerationSDK", "~> 2.0"
   s.static_framework = true
   s.frameworks = "UIKit", "AVFoundation", "CoreMedia", "CoreVideo"
 
@@ -28,6 +28,18 @@ Pod::Spec.new do |s|
   s.pod_target_xcconfig = {
     "HEADER_SEARCH_PATHS" => '"$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework/ios-arm64/Headers" "$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework/ios-arm64-simulator/Headers"',
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "x86_64",
+  }
+
+  # CocoaPods does not auto-propagate a static-library xcframework's link flags to
+  # the app target, so force-load the SDK (and ONNX Runtime) into the app here so
+  # the module's SDK symbols resolve at link time. On user_target_xcconfig so
+  # consumers get it automatically, with no manual linking.
+  xcf = '$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework'
+  ort = '$(PODS_ROOT)/NosmaiModerationSDK/onnxruntime'
+  s.user_target_xcconfig = {
+    "NOSMAI_SLICE[sdk=iphoneos*]" => "ios-arm64",
+    "NOSMAI_SLICE[sdk=iphonesimulator*]" => "ios-arm64-simulator",
+    "OTHER_LDFLAGS" => "-force_load \"#{xcf}/$(NOSMAI_SLICE)/libNosmaiMerged.a\" -force_load \"#{ort}/$(NOSMAI_SLICE)/libonnxruntime.a\"",
   }
 
   install_modules_dependencies(s)

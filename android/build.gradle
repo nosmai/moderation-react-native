@@ -53,7 +53,7 @@ android {
 // The native SDK AAR (~100MB) is downloaded from the GitHub release at build
 // time, not committed. The plugin references it at compileOnly; the HOST APP
 // must add the same AAR at implementation scope (see README).
-def nosmaiAarVersion = "1.0.0"
+def nosmaiAarVersion = "2.0.0"
 def nosmaiAar = file("libs/nosmai-detection.aar")
 
 tasks.register("downloadNosmaiAar") {

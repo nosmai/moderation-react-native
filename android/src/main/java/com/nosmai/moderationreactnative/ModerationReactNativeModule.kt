@@ -5,7 +5,6 @@ import android.net.Uri
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableArray
-import com.nosmai.detection.NosmaiCategory
 import com.nosmai.detection.NosmaiModel
 import com.nosmai.detection.NosmaiNsfwClass
 import com.nosmai.detection.NosmaiResult
@@ -31,7 +30,6 @@ class ModerationReactNativeModule(private val reactContext: ReactApplicationCont
         val sdkModels = ArrayList<NosmaiModel>()
         for (i in 0 until models.size()) {
           when (models.getString(i)) {
-            "objectDetection" -> sdkModels.add(NosmaiModel.OBJECT_DETECTION)
             "nsfw" -> sdkModels.add(NosmaiModel.NSFW)
             "text" -> sdkModels.add(NosmaiModel.TEXT)
           }
@@ -97,10 +95,6 @@ class ModerationReactNativeModule(private val reactContext: ReactApplicationCont
     }
   }
 
-  override fun setThreshold(category: String, value: Double) {
-    NosmaiSDK.setThreshold(categoryFromString(category), value.toFloat())
-  }
-
   override fun setNsfwThreshold(nsfwClass: String, value: Double) {
     NosmaiSDK.setNsfwThreshold(nsfwClassFromString(nsfwClass), value.toFloat())
   }
@@ -111,13 +105,6 @@ class ModerationReactNativeModule(private val reactContext: ReactApplicationCont
 
   // ---- enum mapping (JS string -> native enum) ----
 
-  private fun categoryFromString(c: String): NosmaiCategory = when (c) {
-    "drug" -> NosmaiCategory.DRUG
-    "cigarette" -> NosmaiCategory.CIGARETTE
-    "alcohol" -> NosmaiCategory.ALCOHOL
-    else -> NosmaiCategory.WEAPON
-  }
-
   private fun nsfwClassFromString(c: String): NosmaiNsfwClass = when (c) {
     "sexy" -> NosmaiNsfwClass.SEXY
     else -> NosmaiNsfwClass.EXPLICIT
@@ -126,25 +113,12 @@ class ModerationReactNativeModule(private val reactContext: ReactApplicationCont
   // ---- native result -> JSON string (enums as ordinals) ----
 
   private fun jsonResult(r: NosmaiResult): String {
-    val dets = JSONArray()
-    for (d in r.detections) {
-      dets.put(
-        JSONObject()
-          .put("category", d.category.ordinal)
-          .put("confidence", d.confidence.toDouble()),
-      )
-    }
     return JSONObject()
       .put("isUnsafe", r.isUnsafe)
-      .put("detections", dets)
       .put("nsfw", r.nsfw.ordinal)
       .put("nsfwSafe", r.nsfwScores.safe.toDouble())
       .put("nsfwSexy", r.nsfwScores.sexy.toDouble())
       .put("nsfwExplicit", r.nsfwScores.explicit.toDouble())
-      .put("rawWeapon", r.rawScores.weapon.toDouble())
-      .put("rawDrug", r.rawScores.drug.toDouble())
-      .put("rawCigarette", r.rawScores.cigarette.toDouble())
-      .put("rawAlcohol", r.rawScores.alcohol.toDouble())
       .toString()
   }
 
@@ -158,25 +132,12 @@ class ModerationReactNativeModule(private val reactContext: ReactApplicationCont
       .toString()
 
   private fun jsonVideoResult(r: NosmaiVideoResult): String {
-    val cats = JSONArray()
-    for (c in r.categories) cats.put(c.ordinal)
-    val flags = JSONArray()
-    for (f in r.flags) {
-      flags.put(
-        JSONObject()
-          .put("timestampMs", f.timestampMs.toDouble())
-          .put("category", f.category.ordinal)
-          .put("confidence", f.confidence.toDouble()),
-      )
-    }
     val nsfwFlagged = JSONArray()
     for (t in r.nsfwFlaggedMs) nsfwFlagged.put(t.toDouble())
     return JSONObject()
       .put("isUnsafe", r.isUnsafe)
       .put("framesAnalyzed", r.framesAnalyzed)
       .put("nsfw", r.nsfw.ordinal)
-      .put("categories", cats)
-      .put("flags", flags)
       .put("nsfwFlaggedMs", nsfwFlagged)
       .toString()
   }

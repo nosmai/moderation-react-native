@@ -5,7 +5,6 @@
 import Native from './NativeModerationReactNative';
 import { toResult, toTextResult, toVideoResult } from './mapping';
 import type {
-  NosmaiCategory,
   NosmaiInitResult,
   NosmaiModel,
   NosmaiNsfwClass,
@@ -45,11 +44,6 @@ export const NosmaiModeration = {
   /** Moderate a chat message (blocklist then classifier). */
   async moderateText(message: string): Promise<NosmaiTextResult> {
     return toTextResult(JSON.parse(await Native.moderateText(message)));
-  },
-
-  /** Override an object-class confidence threshold (0..1). */
-  setThreshold(category: NosmaiCategory, value: number): void {
-    Native.setThreshold(category, value);
   },
 
   /** Override an NSFW threshold (explicit = BLOCK bar, sexy = WARN bar). */

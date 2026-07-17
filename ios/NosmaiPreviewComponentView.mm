@@ -13,21 +13,12 @@ using namespace facebook::react;
 
 // Build the same JSON shape the module uses, so the JS mapping is shared.
 static NSString *JsonFromResult(NosmaiResult *r) {
-  NSMutableArray *detections = [NSMutableArray array];
-  for (NosmaiDetectionInfo *d in r.detections) {
-    [detections addObject:@{ @"category": @((NSInteger)d.category), @"confidence": @(d.confidence) }];
-  }
   NSDictionary *dict = @{
     @"isUnsafe": @(r.isUnsafe),
-    @"detections": detections,
     @"nsfw": @((NSInteger)r.nsfw),
     @"nsfwSafe": @(r.nsfwSafe),
     @"nsfwSexy": @(r.nsfwSexy),
     @"nsfwExplicit": @(r.nsfwExplicit),
-    @"rawWeapon": @(r.rawWeapon),
-    @"rawDrug": @(r.rawDrug),
-    @"rawCigarette": @(r.rawCigarette),
-    @"rawAlcohol": @(r.rawAlcohol),
   };
   NSData *data = [NSJSONSerialization dataWithJSONObject:dict options:0 error:nil];
   return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : @"{}";

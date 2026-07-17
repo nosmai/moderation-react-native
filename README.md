@@ -1,9 +1,8 @@
 # @nosmai/moderation-react-native
 
 On-device content and text moderation for React Native, wrapping the native
-Nosmai SDK (CoreML/ANE on iOS, NCNN/Vulkan on Android). Image NSFW, object
-detection (weapon / drug / cigarette / alcohol) and chat toxicity. Everything
-runs offline; no frame or message leaves the device.
+Nosmai SDK (CoreML/ANE on iOS, NCNN/Vulkan on Android). Image and video NSFW and
+chat toxicity. Everything runs offline; no frame or message leaves the device.
 
 Image, video, text moderation and a live-camera preview are all supported.
 
@@ -49,18 +48,15 @@ references it at compile time only):
 import { NosmaiModeration } from '@nosmai/moderation-react-native';
 
 // Initialize once. Load only the models you use.
-const init = await NosmaiModeration.initialize('NOSMAI-XXXX', [
-  'objectDetection',
-  'nsfw',
-]);
+const init = await NosmaiModeration.initialize('NOSMAI-XXXX', ['nsfw']);
 if (!init.success) {
   console.warn('Moderation unavailable:', init.error);
 }
 
-// Image (objects + NSFW).
+// Image (NSFW verdict).
 const r = await NosmaiModeration.analyzeImage(filePath);
 if (r.isUnsafe) {
-  // r.detections, r.nsfw ('safe' | 'warn' | 'block')
+  // r.nsfw ('safe' | 'warn' | 'block')
 }
 
 // Recorded video.
@@ -73,8 +69,7 @@ if (t.blocked) {
   console.log('blocked:', t.category);
 }
 
-// Tune thresholds at runtime.
-NosmaiModeration.setThreshold('weapon', 0.85);
+// Tune the NSFW threshold at runtime.
 NosmaiModeration.setNsfwThreshold('explicit', 0.45);
 
 // Free native resources.
@@ -95,7 +90,7 @@ import { NosmaiCameraPreview } from '@nosmai/moderation-react-native';
   facing="back" // or "front"
   onResult={(r) => {
     if (r.isUnsafe) {
-      // r.nsfw ('safe' | 'warn' | 'block'), r.detections
+      // r.nsfw ('safe' | 'warn' | 'block')
     }
   }}
 />

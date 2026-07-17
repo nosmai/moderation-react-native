@@ -12,18 +12,10 @@ static NosmaiModelOptions ModelsFromArray(NSArray *models) {
   NosmaiModelOptions mask = 0;
   for (id m in models) {
     NSString *s = [m description];
-    if ([s isEqualToString:@"objectDetection"]) mask |= NosmaiModelOptionsObjectDetection;
-    else if ([s isEqualToString:@"nsfw"]) mask |= NosmaiModelOptionsNsfw;
+    if ([s isEqualToString:@"nsfw"]) mask |= NosmaiModelOptionsNsfw;
     else if ([s isEqualToString:@"text"]) mask |= NosmaiModelOptionsText;
   }
   return mask;
-}
-
-static NosmaiCategory CategoryFromString(NSString *c) {
-  if ([c isEqualToString:@"drug"]) return NosmaiCategoryDrug;
-  if ([c isEqualToString:@"cigarette"]) return NosmaiCategoryCigarette;
-  if ([c isEqualToString:@"alcohol"]) return NosmaiCategoryAlcohol;
-  return NosmaiCategoryWeapon;
 }
 
 static NosmaiNsfwClass NsfwClassFromString(NSString *c) {
@@ -34,21 +26,12 @@ static NosmaiNsfwClass NsfwClassFromString(NSString *c) {
 // ---- native result -> plain dictionary (enums as ordinals) ----
 
 static NSDictionary *DictFromResult(NosmaiResult *r) {
-  NSMutableArray *detections = [NSMutableArray array];
-  for (NosmaiDetectionInfo *d in r.detections) {
-    [detections addObject:@{ @"category": @((NSInteger)d.category), @"confidence": @(d.confidence) }];
-  }
   return @{
     @"isUnsafe": @(r.isUnsafe),
-    @"detections": detections,
     @"nsfw": @((NSInteger)r.nsfw),
     @"nsfwSafe": @(r.nsfwSafe),
     @"nsfwSexy": @(r.nsfwSexy),
     @"nsfwExplicit": @(r.nsfwExplicit),
-    @"rawWeapon": @(r.rawWeapon),
-    @"rawDrug": @(r.rawDrug),
-    @"rawCigarette": @(r.rawCigarette),
-    @"rawAlcohol": @(r.rawAlcohol),
   };
 }
 
@@ -63,24 +46,12 @@ static NSDictionary *DictFromTextResult(NosmaiTextResult *r) {
 }
 
 static NSDictionary *DictFromVideoResult(NosmaiVideoResult *r) {
-  NSMutableArray *categories = [NSMutableArray array];
-  for (NSNumber *c in r.categories) [categories addObject:c];
-  NSMutableArray *flags = [NSMutableArray array];
-  for (NosmaiVideoFlag *f in r.flags) {
-    [flags addObject:@{
-      @"timestampMs": @(f.timestampMs),
-      @"category": @((NSInteger)f.category),
-      @"confidence": @(f.confidence),
-    }];
-  }
   NSMutableArray *nsfwFlagged = [NSMutableArray array];
   for (NSNumber *t in r.nsfwFlaggedTimestampsMs) [nsfwFlagged addObject:t];
   return @{
     @"isUnsafe": @(r.isUnsafe),
     @"framesAnalyzed": @(r.framesAnalyzed),
     @"nsfw": @((NSInteger)r.nsfw),
-    @"categories": categories,
-    @"flags": flags,
     @"nsfwFlaggedMs": nsfwFlagged,
   };
 }
@@ -147,10 +118,6 @@ static NSString *ToJson(id obj) {
     if (r == nil) { reject(@"text_error", @"Text moderation failed (not initialized?)", nil); return; }
     resolve(ToJson(DictFromTextResult(r)));
   });
-}
-
-- (void)setThreshold:(NSString *)category value:(double)value {
-  [NosmaiSDK setThreshold:CategoryFromString(category) value:(float)value];
 }
 
 - (void)setNsfwThreshold:(NSString *)nsfwClass value:(double)value {

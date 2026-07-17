@@ -6,7 +6,7 @@ import { TurboModuleRegistry, type TurboModule } from 'react-native';
 // NosmaiModeration.
 export interface Spec extends TurboModule {
   // Validate the license and load the requested models. `models` are the string
-  // names: "objectDetection" | "nsfw" | "text". Returns JSON { success, error }.
+  // names: "nsfw" | "text". Returns JSON { success, error }.
   initialize(licenseKey: string, models: string[]): Promise<string>;
 
   // Load the text model (after initialize). Resolves true on success.
@@ -20,9 +20,6 @@ export interface Spec extends TurboModule {
 
   // Moderate a chat message. Returns a JSON result.
   moderateText(message: string): Promise<string>;
-
-  // Override an object-class threshold. category: weapon|drug|cigarette|alcohol.
-  setThreshold(category: string, value: number): void;
 
   // Override an NSFW threshold. nsfwClass: explicit|sexy.
   setNsfwThreshold(nsfwClass: string, value: number): void;

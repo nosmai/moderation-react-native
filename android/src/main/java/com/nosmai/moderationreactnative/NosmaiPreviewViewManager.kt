@@ -14,7 +14,6 @@ import com.facebook.react.uimanager.events.Event
 import com.facebook.react.viewmanagers.NosmaiPreviewManagerDelegate
 import com.facebook.react.viewmanagers.NosmaiPreviewManagerInterface
 import com.nosmai.detection.NosmaiResult
-import org.json.JSONArray
 import org.json.JSONObject
 
 @ReactModule(name = NosmaiPreviewViewManager.NAME)
@@ -74,21 +73,12 @@ class NosmaiPreviewViewManager :
   }
 
   private fun jsonResult(r: NosmaiResult): String {
-    val dets = JSONArray()
-    for (d in r.detections) {
-      dets.put(JSONObject().put("category", d.category.ordinal).put("confidence", d.confidence.toDouble()))
-    }
     return JSONObject()
       .put("isUnsafe", r.isUnsafe)
-      .put("detections", dets)
       .put("nsfw", r.nsfw.ordinal)
       .put("nsfwSafe", r.nsfwScores.safe.toDouble())
       .put("nsfwSexy", r.nsfwScores.sexy.toDouble())
       .put("nsfwExplicit", r.nsfwScores.explicit.toDouble())
-      .put("rawWeapon", r.rawScores.weapon.toDouble())
-      .put("rawDrug", r.rawScores.drug.toDouble())
-      .put("rawCigarette", r.rawScores.cigarette.toDouble())
-      .put("rawAlcohol", r.rawScores.alcohol.toDouble())
       .toString()
   }
 

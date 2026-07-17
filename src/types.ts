@@ -1,9 +1,7 @@
 // Public types for @nosmai/moderation-react-native. String enums mirror the
 // native SDK (and the web SDK) so the API feels the same across platforms.
 
-export type NosmaiModel = 'objectDetection' | 'nsfw' | 'text';
-
-export type NosmaiCategory = 'weapon' | 'drug' | 'cigarette' | 'alcohol';
+export type NosmaiModel = 'nsfw' | 'text';
 
 export type NosmaiNsfwVerdict = 'safe' | 'warn' | 'block';
 
@@ -20,30 +18,16 @@ export type NosmaiTextCategory =
 
 export type NosmaiTextLayer = 'none' | 'blocklist' | 'classifier';
 
-export interface NosmaiObjectDetection {
-  category: NosmaiCategory;
-  confidence: number;
-}
-
 export interface NosmaiNsfwScores {
   safe: number;
   sexy: number;
   explicit: number;
 }
 
-export interface NosmaiRawScores {
-  weapon: number;
-  drug: number;
-  cigarette: number;
-  alcohol: number;
-}
-
 export interface NosmaiResult {
-  isUnsafe: boolean; // any object flagged OR nsfw is 'block'
-  detections: NosmaiObjectDetection[];
+  isUnsafe: boolean; // true when nsfw is 'block'
   nsfw: NosmaiNsfwVerdict;
   nsfwScores: NosmaiNsfwScores;
-  rawScores: NosmaiRawScores; // best score per class, for tuning
 }
 
 export interface NosmaiTextResult {
@@ -54,16 +38,8 @@ export interface NosmaiTextResult {
   matchedWord?: string; // set only on a blocklist hit
 }
 
-export interface NosmaiVideoFlag {
-  timestampMs: number;
-  category: NosmaiCategory;
-  confidence: number;
-}
-
 export interface NosmaiVideoResult {
   isUnsafe: boolean;
-  categories: NosmaiCategory[];
-  flags: NosmaiVideoFlag[];
   framesAnalyzed: number;
   nsfw: NosmaiNsfwVerdict;
   nsfwFlaggedMs: number[];

@@ -55,7 +55,6 @@ export default function App() {
   useEffect(() => {
     (async () => {
       const init = await NosmaiModeration.initialize(LICENSE_KEY, [
-        'objectDetection',
         'nsfw',
         'text',
       ]);
@@ -154,12 +153,6 @@ export default function App() {
         <View style={[styles.card, imageResult.isUnsafe ? styles.block : styles.safe]}>
           <Text style={styles.verdict}>{imageResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
           <Text>NSFW: {imageResult.nsfw} (explicit {(imageResult.nsfwScores.explicit * 100).toFixed(0)}%, sexy {(imageResult.nsfwScores.sexy * 100).toFixed(0)}%)</Text>
-          <Text>
-            Objects:{' '}
-            {imageResult.detections.length
-              ? imageResult.detections.map((d) => `${d.category} ${(d.confidence * 100).toFixed(0)}%`).join(', ')
-              : 'none'}
-          </Text>
         </View>
       )}
 
@@ -172,7 +165,6 @@ export default function App() {
           <Text style={styles.verdict}>{videoResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
           <Text>Frames analyzed: {videoResult.framesAnalyzed}</Text>
           <Text>NSFW: {videoResult.nsfw}</Text>
-          <Text>Categories: {videoResult.categories.length ? videoResult.categories.join(', ') : 'none'}</Text>
         </View>
       )}
 
@@ -186,12 +178,6 @@ export default function App() {
             <View style={[styles.card, liveResult.isUnsafe ? styles.block : styles.safe]}>
               <Text style={styles.verdict}>{liveResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
               <Text>NSFW: {liveResult.nsfw}</Text>
-              <Text>
-                Objects:{' '}
-                {liveResult.detections.length
-                  ? liveResult.detections.map((d) => d.category).join(', ')
-                  : 'none'}
-              </Text>
             </View>
           )}
         </>
