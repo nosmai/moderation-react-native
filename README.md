@@ -9,6 +9,8 @@ Image, video, text moderation and a live-camera preview are all supported.
 ## Requirements
 
 - iOS 15.1+, Android API 24+ (arm64-v8a only), New Architecture enabled.
+- iOS simulator builds require arm64 (Apple silicon); physical iOS devices are
+  supported normally.
 - Android host app on Kotlin 2.2.0+ (the native AAR ships Kotlin 2.2.0 metadata).
 - A Nosmai license key registered for your app's bundle id (iOS) / package name
   (Android) at https://nosmai.com/.
@@ -26,6 +28,16 @@ the native SDK and its encrypted models. Set the Podfile platform to `15.1` and,
 because the SDK is a static xcframework, keep `ENABLE_USER_SCRIPT_SANDBOXING = NO`
 (a Podfile `post_install` can force it). Add `NSCameraUsageDescription` and
 `ITSAppUsesNonExemptEncryption = NO` to Info.plist.
+
+The default React Native CocoaPods setup is supported. If the app needs
+frameworks, use static linkage before `use_react_native!`:
+
+```ruby
+use_frameworks! :linkage => :static
+```
+
+After changing the linkage mode, run `pod install` again. No manual React header
+paths or native SDK linker flags are required in the app.
 
 ### Android
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Support React Native Fabric builds with `use_frameworks! :linkage => :static`
+  by exposing the transitive React timing and codegen framework headers.
+- Select only the active iOS device or simulator SDK slice, preventing duplicate
+  `NosmaiDetection` module maps during framework builds.
+- Exclude unsupported x86_64 simulator builds because the native Nosmai SDK
+  simulator archive is arm64-only.
+
 ## 2.0.1
 
 ### Fixed

@@ -25,9 +25,12 @@ Pod::Spec.new do |s|
   s.frameworks = "UIKit", "AVFoundation", "CoreMedia", "CoreVideo"
 
   # The native SDK ships a static-library xcframework whose headers are not
-  # auto-exposed to dependent pods, so point this module's compile at them.
+  # auto-exposed to dependent pods. Select exactly one slice so Clang never sees
+  # duplicate NosmaiDetection module maps in framework builds.
   s.pod_target_xcconfig = {
-    "HEADER_SEARCH_PATHS" => '"$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework/ios-arm64/Headers" "$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework/ios-arm64-simulator/Headers"',
+    "NOSMAI_SLICE[sdk=iphoneos*]" => "ios-arm64",
+    "NOSMAI_SLICE[sdk=iphonesimulator*]" => "ios-arm64-simulator",
+    "HEADER_SEARCH_PATHS" => '"$(PODS_ROOT)/NosmaiModerationSDK/NosmaiDetection.xcframework/$(NOSMAI_SLICE)/Headers"',
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "x86_64",
   }
 
@@ -40,6 +43,7 @@ Pod::Spec.new do |s|
   s.user_target_xcconfig = {
     "NOSMAI_SLICE[sdk=iphoneos*]" => "ios-arm64",
     "NOSMAI_SLICE[sdk=iphonesimulator*]" => "ios-arm64-simulator",
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "x86_64",
     "OTHER_LDFLAGS" => "-force_load \"#{xcf}/$(NOSMAI_SLICE)/libNosmaiMerged.a\" -force_load \"#{ort}/$(NOSMAI_SLICE)/libonnxruntime.a\"",
   }
 
@@ -53,5 +57,20 @@ Pod::Spec.new do |s|
     s.dependency "RCTRequired"
     s.dependency "RCTTypeSafety"
     s.dependency "ReactCommon/turbomodule/core"
+  end
+
+  # React Native 0.81-0.85 do not add these transitive framework header roots
+  # for third-party Fabric pods. They are needed by EventLogger.h and generated
+  # TurboModule specs when the host enables use_frameworks!.
+  if ENV["USE_FRAMEWORKS"]
+    config = s.to_hash["pod_target_xcconfig"] || {}
+    headers = config["HEADER_SEARCH_PATHS"] || "$(inherited)"
+    framework_headers = [
+      '"${PODS_CONFIGURATION_BUILD_DIR}/React-timing/React_timing.framework/Headers"',
+      '"${PODS_CONFIGURATION_BUILD_DIR}/RCTRequired/RCTRequired.framework/Headers"',
+      '"${PODS_CONFIGURATION_BUILD_DIR}/RCTTypeSafety/RCTTypeSafety.framework/Headers"',
+    ]
+    config["HEADER_SEARCH_PATHS"] = ([headers] + framework_headers).join(" ")
+    s.pod_target_xcconfig = config
   end
 end

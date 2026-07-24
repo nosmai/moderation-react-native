@@ -21,9 +21,15 @@ export const NosmaiModeration = {
    * Validate the license and load only the requested models. Call once at
    * startup. On failure, result.success is false and result.error explains why.
    */
-  async initialize(licenseKey: string, models: NosmaiModel[] = []): Promise<NosmaiInitResult> {
+  async initialize(
+    licenseKey: string,
+    models: NosmaiModel[] = []
+  ): Promise<NosmaiInitResult> {
     const d = JSON.parse(await Native.initialize(licenseKey, models));
-    return { success: !!d?.success, error: d?.error ? String(d.error) : undefined };
+    return {
+      success: !!d?.success,
+      error: d?.error ? String(d.error) : undefined,
+    };
   },
 
   /** Load the chat text-moderation model. Call after initialize(). */
@@ -37,8 +43,13 @@ export const NosmaiModeration = {
   },
 
   /** Moderate a recorded video, sampling one frame every frameIntervalMs. */
-  async analyzeVideo(filePath: string, frameIntervalMs = 500): Promise<NosmaiVideoResult> {
-    return toVideoResult(JSON.parse(await Native.analyzeVideo(filePath, frameIntervalMs)));
+  async analyzeVideo(
+    filePath: string,
+    frameIntervalMs = 500
+  ): Promise<NosmaiVideoResult> {
+    return toVideoResult(
+      JSON.parse(await Native.analyzeVideo(filePath, frameIntervalMs))
+    );
   },
 
   /** Moderate a chat message (blocklist then classifier). */

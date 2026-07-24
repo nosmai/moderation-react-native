@@ -27,7 +27,11 @@ export function toResult(d: any): NosmaiResult {
   return {
     isUnsafe: !!d?.isUnsafe,
     nsfw: NSFW_VERDICT[num(d?.nsfw)] ?? 'safe',
-    nsfwScores: { safe: num(d?.nsfwSafe), sexy: num(d?.nsfwSexy), explicit: num(d?.nsfwExplicit) },
+    nsfwScores: {
+      safe: num(d?.nsfwSafe),
+      sexy: num(d?.nsfwSexy),
+      explicit: num(d?.nsfwExplicit),
+    },
   };
 }
 
@@ -46,6 +50,8 @@ export function toVideoResult(d: any): NosmaiVideoResult {
     isUnsafe: !!d?.isUnsafe,
     framesAnalyzed: num(d?.framesAnalyzed),
     nsfw: NSFW_VERDICT[num(d?.nsfw)] ?? 'safe',
-    nsfwFlaggedMs: Array.isArray(d?.nsfwFlaggedMs) ? d.nsfwFlaggedMs.map(num) : [],
+    nsfwFlaggedMs: Array.isArray(d?.nsfwFlaggedMs)
+      ? d.nsfwFlaggedMs.map(num)
+      : [],
   };
 }

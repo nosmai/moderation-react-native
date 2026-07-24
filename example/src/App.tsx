@@ -46,7 +46,9 @@ export default function App() {
 
   // video
   const [videoBusy, setVideoBusy] = useState(false);
-  const [videoResult, setVideoResult] = useState<NosmaiVideoResult | null>(null);
+  const [videoResult, setVideoResult] = useState<NosmaiVideoResult | null>(
+    null
+  );
 
   // live camera
   const [liveOn, setLiveOn] = useState(false);
@@ -134,35 +136,71 @@ export default function App() {
         value={message}
         onChangeText={setMessage}
       />
-      <Button title="Moderate Text" onPress={moderateText} disabled={!ready || textBusy} />
+      <Button
+        title="Moderate Text"
+        onPress={moderateText}
+        disabled={!ready || textBusy}
+      />
       {textBusy && <ActivityIndicator style={styles.spacer} />}
       {textResult && !textBusy && (
-        <View style={[styles.card, textResult.blocked ? styles.block : styles.safe]}>
-          <Text style={styles.verdict}>{textResult.blocked ? 'BLOCKED' : 'ALLOWED'}</Text>
-          <Text>Category: {textResult.category} | Layer: {textResult.layer}</Text>
+        <View
+          style={[styles.card, textResult.blocked ? styles.block : styles.safe]}
+        >
+          <Text style={styles.verdict}>
+            {textResult.blocked ? 'BLOCKED' : 'ALLOWED'}
+          </Text>
+          <Text>
+            Category: {textResult.category} | Layer: {textResult.layer}
+          </Text>
           <Text>Score: {textResult.score.toFixed(3)}</Text>
         </View>
       )}
 
       {/* IMAGE */}
       <Text style={styles.section}>Image</Text>
-      <Button title="Pick Image" onPress={pickImage} disabled={!ready || imageBusy} />
+      <Button
+        title="Pick Image"
+        onPress={pickImage}
+        disabled={!ready || imageBusy}
+      />
       {imageUri && <Image source={{ uri: imageUri }} style={styles.preview} />}
       {imageBusy && <ActivityIndicator style={styles.spacer} />}
       {imageResult && !imageBusy && (
-        <View style={[styles.card, imageResult.isUnsafe ? styles.block : styles.safe]}>
-          <Text style={styles.verdict}>{imageResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
-          <Text>NSFW: {imageResult.nsfw} (explicit {(imageResult.nsfwScores.explicit * 100).toFixed(0)}%, sexy {(imageResult.nsfwScores.sexy * 100).toFixed(0)}%)</Text>
+        <View
+          style={[
+            styles.card,
+            imageResult.isUnsafe ? styles.block : styles.safe,
+          ]}
+        >
+          <Text style={styles.verdict}>
+            {imageResult.isUnsafe ? 'UNSAFE' : 'SAFE'}
+          </Text>
+          <Text>
+            NSFW: {imageResult.nsfw} (explicit{' '}
+            {(imageResult.nsfwScores.explicit * 100).toFixed(0)}%, sexy{' '}
+            {(imageResult.nsfwScores.sexy * 100).toFixed(0)}%)
+          </Text>
         </View>
       )}
 
       {/* VIDEO */}
       <Text style={styles.section}>Video</Text>
-      <Button title="Pick Video" onPress={pickVideo} disabled={!ready || videoBusy} />
+      <Button
+        title="Pick Video"
+        onPress={pickVideo}
+        disabled={!ready || videoBusy}
+      />
       {videoBusy && <ActivityIndicator style={styles.spacer} />}
       {videoResult && !videoBusy && (
-        <View style={[styles.card, videoResult.isUnsafe ? styles.block : styles.safe]}>
-          <Text style={styles.verdict}>{videoResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
+        <View
+          style={[
+            styles.card,
+            videoResult.isUnsafe ? styles.block : styles.safe,
+          ]}
+        >
+          <Text style={styles.verdict}>
+            {videoResult.isUnsafe ? 'UNSAFE' : 'SAFE'}
+          </Text>
           <Text>Frames analyzed: {videoResult.framesAnalyzed}</Text>
           <Text>NSFW: {videoResult.nsfw}</Text>
         </View>
@@ -170,13 +208,28 @@ export default function App() {
 
       {/* LIVE CAMERA */}
       <Text style={styles.section}>Live camera</Text>
-      <Button title={liveOn ? 'Stop' : 'Start camera'} onPress={toggleLive} disabled={!ready} />
+      <Button
+        title={liveOn ? 'Stop' : 'Start camera'}
+        onPress={toggleLive}
+        disabled={!ready}
+      />
       {liveOn && (
         <>
-          <NosmaiCameraPreview style={styles.livePreview} facing="back" onResult={setLiveResult} />
+          <NosmaiCameraPreview
+            style={styles.livePreview}
+            facing="back"
+            onResult={setLiveResult}
+          />
           {liveResult && (
-            <View style={[styles.card, liveResult.isUnsafe ? styles.block : styles.safe]}>
-              <Text style={styles.verdict}>{liveResult.isUnsafe ? 'UNSAFE' : 'SAFE'}</Text>
+            <View
+              style={[
+                styles.card,
+                liveResult.isUnsafe ? styles.block : styles.safe,
+              ]}
+            >
+              <Text style={styles.verdict}>
+                {liveResult.isUnsafe ? 'UNSAFE' : 'SAFE'}
+              </Text>
               <Text>NSFW: {liveResult.nsfw}</Text>
             </View>
           )}
@@ -199,8 +252,20 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     fontSize: 15,
   },
-  preview: { width: '100%', height: 220, borderRadius: 8, marginTop: 12, resizeMode: 'cover' },
-  livePreview: { width: '100%', height: 320, borderRadius: 8, marginTop: 12, backgroundColor: '#000' },
+  preview: {
+    width: '100%',
+    height: 220,
+    borderRadius: 8,
+    marginTop: 12,
+    resizeMode: 'cover',
+  },
+  livePreview: {
+    width: '100%',
+    height: 320,
+    borderRadius: 8,
+    marginTop: 12,
+    backgroundColor: '#000',
+  },
   spacer: { marginTop: 16 },
   card: { marginTop: 16, padding: 16, borderRadius: 10 },
   safe: { backgroundColor: '#e8f5e9' },

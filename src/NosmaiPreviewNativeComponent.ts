@@ -3,7 +3,7 @@ import type {
   DirectEventHandler,
   WithDefault,
 } from 'react-native/Libraries/Types/CodegenTypes';
-import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
+import { codegenNativeComponent } from 'react-native';
 
 // Native camera-preview view (Fabric). It owns the camera session, feeds frames
 // to the SDK, and emits a per-frame moderation result (JSON) via onResult.

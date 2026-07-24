@@ -9,12 +9,7 @@ export type NosmaiNsfwVerdict = 'safe' | 'warn' | 'block';
 export type NosmaiNsfwClass = 'explicit' | 'sexy';
 
 export type NosmaiTextCategory =
-  | 'safe'
-  | 'profanity'
-  | 'toxic'
-  | 'hate'
-  | 'harassment'
-  | 'threat';
+  'safe' | 'profanity' | 'toxic' | 'hate' | 'harassment' | 'threat';
 
 export type NosmaiTextLayer = 'none' | 'blocklist' | 'classifier';
 
