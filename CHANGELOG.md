@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.3
+
+### Fixed
+
+- Declare `React-timing` and `FBLazyVector` as direct iOS pod dependencies so
+  their frameworks are built before the Nosmai Fabric target.
+- Expose the `FBLazyVector` framework headers required by React Native 0.81
+  generated TurboModule specs.
+- Apply transitive React framework header paths for both direct Podfile
+  `use_frameworks!` declarations and environment-based configurations.
+
 ## 2.0.2
 
 ### Fixed

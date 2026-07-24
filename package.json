@@ -1,6 +1,6 @@
 {
   "name": "@nosmai/moderation-react-native",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "On-device content and text moderation for React Native (image/video NSFW, chat toxicity), powered by the native Nosmai SDK.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",

@@ -59,18 +59,23 @@ Pod::Spec.new do |s|
     s.dependency "ReactCommon/turbomodule/core"
   end
 
-  # React Native 0.81-0.85 do not add these transitive framework header roots
-  # for third-party Fabric pods. They are needed by EventLogger.h and generated
-  # TurboModule specs when the host enables use_frameworks!.
-  if ENV["USE_FRAMEWORKS"]
-    config = s.to_hash["pod_target_xcconfig"] || {}
-    headers = config["HEADER_SEARCH_PATHS"] || "$(inherited)"
-    framework_headers = [
-      '"${PODS_CONFIGURATION_BUILD_DIR}/React-timing/React_timing.framework/Headers"',
-      '"${PODS_CONFIGURATION_BUILD_DIR}/RCTRequired/RCTRequired.framework/Headers"',
-      '"${PODS_CONFIGURATION_BUILD_DIR}/RCTTypeSafety/RCTTypeSafety.framework/Headers"',
-    ]
-    config["HEADER_SEARCH_PATHS"] = ([headers] + framework_headers).join(" ")
-    s.pod_target_xcconfig = config
-  end
+  # RN 0.81's exported Fabric and type-safety headers use these pods without
+  # declaring every dependency needed by third-party framework targets. Declare
+  # them directly so Xcode builds their frameworks before compiling this pod.
+  s.dependency "React-timing"
+  s.dependency "FBLazyVector"
+
+  # CocoaPods does not expose these transitive framework header roots to
+  # third-party Fabric pods. Add them unconditionally: the paths are inert in
+  # static-library builds and required for direct use_frameworks! declarations.
+  config = s.to_hash["pod_target_xcconfig"] || {}
+  headers = config["HEADER_SEARCH_PATHS"] || "$(inherited)"
+  framework_headers = [
+    '"${PODS_CONFIGURATION_BUILD_DIR}/React-timing/React_timing.framework/Headers"',
+    '"${PODS_CONFIGURATION_BUILD_DIR}/FBLazyVector/FBLazyVector.framework/Headers"',
+    '"${PODS_CONFIGURATION_BUILD_DIR}/RCTRequired/RCTRequired.framework/Headers"',
+    '"${PODS_CONFIGURATION_BUILD_DIR}/RCTTypeSafety/RCTTypeSafety.framework/Headers"',
+  ]
+  config["HEADER_SEARCH_PATHS"] = ([headers] + framework_headers).join(" ")
+  s.pod_target_xcconfig = config
 end
