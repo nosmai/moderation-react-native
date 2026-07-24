@@ -3,7 +3,7 @@ PODS:
   - hermes-engine (250829098.0.10):
     - hermes-engine/Pre-built (= 250829098.0.10)
   - hermes-engine/Pre-built (250829098.0.10)
-  - ModerationReactNative (2.0.1):
+  - ModerationReactNative (2.0.2):
     - hermes-engine
     - NosmaiModerationSDK (~> 2.0.1)
     - RCTRequired
@@ -2033,7 +2033,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   FBLazyVector: c00c20551d40126351a6783c47ce75f5b374851b
   hermes-engine: 0f1499babc89796051b7fa6e16978979a8a8b0fe
-  ModerationReactNative: 9bc29e9083eb2f9837cab74dd3b546c92b942e38
+  ModerationReactNative: 91acc5c736d7ea2ee459b3ec258f221dbed968cb
   NosmaiModerationSDK: 3b3b8e7e72d35787b8c7b49e2a954261a9454137
   RCTDeprecation: 3bb167081b134461cfeb875ff7ae1945f8635257
   RCTRequired: 74839f55d5058a133a0bc4569b0afec750957f64
