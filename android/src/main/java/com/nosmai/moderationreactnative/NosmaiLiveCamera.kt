@@ -19,6 +19,7 @@ object NosmaiLiveCamera {
   private val analysisExecutor = Executors.newSingleThreadExecutor()
   private var provider: ProcessCameraProvider? = null
   private var started = false
+  private var generation = 0L
 
   @Synchronized
   fun start(
@@ -28,44 +29,57 @@ object NosmaiLiveCamera {
     lensFacing: Int,
     onResult: (NosmaiResult) -> Unit,
   ) {
-    stop()
+    stopLocked()
+    val startGeneration = ++generation
     val future = ProcessCameraProvider.getInstance(context)
     future.addListener({
-      try {
-        val cp = future.get()
-        provider = cp
+      synchronized(this) {
+        if (startGeneration != generation) return@synchronized
+        try {
+          val cp = future.get()
+          provider = cp
 
-        val previewUseCase = Preview.Builder().build().also {
-          it.surfaceProvider = preview.surfaceProvider
-        }
-        val analysis = ImageAnalysis.Builder()
-          .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-          .setOutputImageRotationEnabled(true)
-          .build()
-        analysis.setAnalyzer(analysisExecutor) { proxy -> NosmaiSDK.pushFrame(proxy) }
-
-        val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
-        cp.unbindAll()
-        cp.bindToLifecycle(owner, selector, previewUseCase, analysis)
-
-        NosmaiSDK.startStream(object : NosmaiListener {
-          override fun onResult(result: NosmaiResult) {
-            onResult(result)
+          val previewUseCase = Preview.Builder().build().also {
+            it.surfaceProvider = preview.surfaceProvider
           }
-        })
-        started = true
-      } catch (_: Throwable) {
-        // camera unavailable / bind failed
+          val analysis = ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .setOutputImageRotationEnabled(true)
+            .build()
+          analysis.setAnalyzer(analysisExecutor) { proxy -> NosmaiSDK.pushFrame(proxy) }
+
+          val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
+          cp.unbindAll()
+          cp.bindToLifecycle(owner, selector, previewUseCase, analysis)
+
+          NosmaiSDK.startStream(object : NosmaiListener {
+            override fun onResult(result: NosmaiResult) {
+              onResult(result)
+            }
+          })
+          started = true
+        } catch (_: Throwable) {
+          // camera unavailable / bind failed
+        }
       }
     }, ContextCompat.getMainExecutor(context))
   }
 
   @Synchronized
   fun stop() {
-    if (!started) return
-    started = false
+    ++generation
+    stopLocked()
+  }
+
+  private fun stopLocked() {
+    if (started) {
+      started = false
+      try {
+        NosmaiSDK.stopStream()
+      } catch (_: Throwable) {
+      }
+    }
     try {
-      NosmaiSDK.stopStream()
       provider?.unbindAll()
     } catch (_: Throwable) {
     }

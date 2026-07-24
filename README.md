@@ -88,6 +88,7 @@ import { NosmaiCameraPreview } from '@nosmai/moderation-react-native';
 <NosmaiCameraPreview
   style={{ width: '100%', height: 320 }}
   facing="back" // or "front"
+  active={true} // set false while a navigation screen is hidden
   onResult={(r) => {
     if (r.isUnsafe) {
       // r.nsfw ('safe' | 'warn' | 'block')
@@ -97,7 +98,11 @@ import { NosmaiCameraPreview } from '@nosmai/moderation-react-native';
 ```
 
 Add `NSCameraUsageDescription` (iOS) and the `CAMERA` permission (Android). The
-live path also requires a license with the live feature enabled.
+live path also requires a license with the live feature enabled. App
+backgrounding is handled automatically: the camera and visual model suspend,
+then resume when the app becomes active. When a navigator keeps hidden screens
+mounted, pass its focus state to `active` so only the visible preview owns the
+camera.
 
 All async methods run native inference off the JS thread. `analyzeImage`,
 `analyzeVideo` and `moderateText` return the typed result shapes exported from

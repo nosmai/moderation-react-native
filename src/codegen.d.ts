@@ -10,6 +10,7 @@ declare module 'react-native/Libraries/Types/CodegenTypes' {
   export type Float = number;
   export type Int32 = number;
   export type UnsafeObject = object;
+  export type WithDefault<T, Default> = T | Default | null | undefined;
 }
 
 declare module 'react-native/Libraries/Utilities/codegenNativeComponent' {

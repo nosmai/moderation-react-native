@@ -19,7 +19,8 @@ Pod::Spec.new do |s|
 
   # The native moderation SDK (CocoaPods). It ships a static-library xcframework,
   # so this pod (and the host app) must be static.
-  s.dependency "NosmaiModerationSDK", "~> 2.0"
+  # 2.0.1 adds deterministic CoreML/ANE visual suspension used by the preview.
+  s.dependency "NosmaiModerationSDK", "~> 2.0.1"
   s.static_framework = true
   s.frameworks = "UIKit", "AVFoundation", "CoreMedia", "CoreVideo"
 
@@ -42,5 +43,15 @@ Pod::Spec.new do |s|
     "OTHER_LDFLAGS" => "-force_load \"#{xcf}/$(NOSMAI_SLICE)/libNosmaiMerged.a\" -force_load \"#{ort}/$(NOSMAI_SLICE)/libonnxruntime.a\"",
   }
 
-  install_modules_dependencies(s)
+  if defined?(install_modules_dependencies) != nil
+    install_modules_dependencies(s)
+  else
+    # Keep standalone CocoaPods tooling able to parse and lint the podspec.
+    s.dependency "React-Core"
+    s.dependency "React-RCTFabric"
+    s.dependency "React-Codegen"
+    s.dependency "RCTRequired"
+    s.dependency "RCTTypeSafety"
+    s.dependency "ReactCommon/turbomodule/core"
+  end
 end

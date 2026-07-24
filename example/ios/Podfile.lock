@@ -3,9 +3,9 @@ PODS:
   - hermes-engine (250829098.0.10):
     - hermes-engine/Pre-built (= 250829098.0.10)
   - hermes-engine/Pre-built (250829098.0.10)
-  - ModerationReactNative (0.1.0):
+  - ModerationReactNative (2.0.1):
     - hermes-engine
-    - NosmaiModerationSDK (~> 1.0.1)
+    - NosmaiModerationSDK (~> 2.0.1)
     - RCTRequired
     - RCTTypeSafety
     - React-Core
@@ -26,7 +26,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - NosmaiModerationSDK (1.0.1)
+  - NosmaiModerationSDK (2.0.1)
   - RCTDeprecation (0.85.0)
   - RCTRequired (0.85.0)
   - RCTSwiftUI (0.85.0)
@@ -2033,8 +2033,8 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   FBLazyVector: c00c20551d40126351a6783c47ce75f5b374851b
   hermes-engine: 0f1499babc89796051b7fa6e16978979a8a8b0fe
-  ModerationReactNative: e8815757a3c5eed80bf13b41ee21bfce204ceeb9
-  NosmaiModerationSDK: 69b525e970b7b678ed16776adbae8d1216697880
+  ModerationReactNative: 73274cf86ccd1d979341256e01ed052a49100382
+  NosmaiModerationSDK: 3b3b8e7e72d35787b8c7b49e2a954261a9454137
   RCTDeprecation: 3bb167081b134461cfeb875ff7ae1945f8635257
   RCTRequired: 74839f55d5058a133a0bc4569b0afec750957f64
   RCTSwiftUI: 87a316382f3eab4dd13d2a0d0fd2adcce917361a
@@ -2110,4 +2110,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: f7b5ed08a6dd464cb7963764012eb6ab7462939e
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

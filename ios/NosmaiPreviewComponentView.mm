@@ -29,10 +29,17 @@ static NSString *JsonFromResult(NosmaiResult *r) {
 
 @implementation NosmaiPreviewComponentView {
   AVCaptureSession *_session;
+  AVCaptureVideoDataOutput *_videoOutput;
   AVCaptureVideoPreviewLayer *_previewLayer;
+  dispatch_queue_t _sessionQueue;
   dispatch_queue_t _videoQueue;
   AVCaptureDevicePosition _position;
   BOOL _running;
+  BOOL _active;
+  BOOL _attached;
+  BOOL _permissionRequestInFlight;
+  id _willResignObserver;
+  id _didBecomeActiveObserver;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -44,8 +51,27 @@ static NSString *JsonFromResult(NosmaiResult *r) {
     static const auto defaultProps = std::make_shared<const NosmaiPreviewProps>();
     _props = defaultProps;
     _position = AVCaptureDevicePositionBack;
+    _active = YES;
+    _sessionQueue = dispatch_queue_create("nosmai.rn.camera.session", DISPATCH_QUEUE_SERIAL);
     _videoQueue = dispatch_queue_create("nosmai.rn.camera", DISPATCH_QUEUE_SERIAL);
-    [self startCamera];
+
+    __weak NosmaiPreviewComponentView *weakSelf = self;
+    _willResignObserver =
+        [NSNotificationCenter.defaultCenter
+            addObserverForName:UIApplicationWillResignActiveNotification
+                        object:nil
+                         queue:NSOperationQueue.mainQueue
+                    usingBlock:^(__unused NSNotification *note) {
+                      [weakSelf suspendCamera];
+                    }];
+    _didBecomeActiveObserver =
+        [NSNotificationCenter.defaultCenter
+            addObserverForName:UIApplicationDidBecomeActiveNotification
+                        object:nil
+                         queue:NSOperationQueue.mainQueue
+                    usingBlock:^(__unused NSNotification *note) {
+                      [weakSelf resumeCamera];
+                    }];
   }
   return self;
 }
@@ -54,15 +80,23 @@ static NSString *JsonFromResult(NosmaiResult *r) {
   const auto &newProps = *std::static_pointer_cast<NosmaiPreviewProps const>(props);
   AVCaptureDevicePosition pos =
       newProps.facing == "front" ? AVCaptureDevicePositionFront : AVCaptureDevicePositionBack;
-  if (pos != _position) {
-    _position = pos;
+  const BOOL facingChanged = pos != _position;
+  const BOOL activeChanged = newProps.active != _active;
+  _position = pos;
+  _active = newProps.active;
+
+  if (facingChanged) {
     [self restartCamera];
+  } else if (activeChanged) {
+    if (_active) [self resumeCamera];
+    else [self suspendCamera];
   }
   [super updateProps:props oldProps:oldProps];
 }
 
-- (void)startCamera {
-  if (_running) return;
+- (void)configureCamera {
+  if (_session != nil) return;
+
   AVCaptureSession *session = [AVCaptureSession new];
   session.sessionPreset = AVCaptureSessionPreset1280x720;
 
@@ -85,19 +119,60 @@ static NSString *JsonFromResult(NosmaiResult *r) {
   _previewLayer.frame = self.bounds;
   [self.layer addSublayer:_previewLayer];
 
-  [NosmaiSDK startStreamWithListener:self];
+  _videoOutput = output;
   _session = session;
+}
+
+- (void)resumeCamera {
+  if (_running || !_active || !_attached ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+    return;
+  }
+
+  AVAuthorizationStatus status =
+      [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
+  if (status == AVAuthorizationStatusNotDetermined) {
+    if (_permissionRequestInFlight) return;
+    _permissionRequestInFlight = YES;
+    __weak NosmaiPreviewComponentView *weakSelf = self;
+    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo
+                            completionHandler:^(__unused BOOL granted) {
+      dispatch_async(dispatch_get_main_queue(), ^{
+        NosmaiPreviewComponentView *strongSelf = weakSelf;
+        if (strongSelf == nil) return;
+        strongSelf->_permissionRequestInFlight = NO;
+        [strongSelf resumeCamera];
+      });
+    }];
+    return;
+  }
+  if (status != AVAuthorizationStatusAuthorized) return;
+
+  [self configureCamera];
+  if (_session == nil) return;
+
+  [NosmaiSDK startStreamWithListener:self];
   _running = YES;
-  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-    [session startRunning];
+  AVCaptureSession *session = _session;
+  dispatch_async(_sessionQueue, ^{
+    if (!session.isRunning) [session startRunning];
+  });
+}
+
+- (void)suspendCamera {
+  if (!_running) return;
+  _running = NO;
+  [NosmaiSDK suspendVisualModeration];
+  AVCaptureSession *session = _session;
+  dispatch_async(_sessionQueue, ^{
+    if (session.isRunning) [session stopRunning];
   });
 }
 
 - (void)stopCamera {
-  if (!_running) return;
-  _running = NO;
-  [_session stopRunning];
-  [NosmaiSDK stopStream];
+  [self suspendCamera];
+  [_videoOutput setSampleBufferDelegate:nil queue:NULL];
+  _videoOutput = nil;
   [_previewLayer removeFromSuperlayer];
   _previewLayer = nil;
   _session = nil;
@@ -105,7 +180,14 @@ static NSString *JsonFromResult(NosmaiResult *r) {
 
 - (void)restartCamera {
   [self stopCamera];
-  [self startCamera];
+  [self resumeCamera];
+}
+
+- (void)didMoveToWindow {
+  [super didMoveToWindow];
+  _attached = self.window != nil;
+  if (_attached) [self resumeCamera];
+  else [self stopCamera];
 }
 
 - (void)layoutSubviews {
@@ -114,8 +196,20 @@ static NSString *JsonFromResult(NosmaiResult *r) {
 }
 
 - (void)prepareForRecycle {
+  _active = NO;
+  _attached = NO;
   [self stopCamera];
   [super prepareForRecycle];
+}
+
+- (void)dealloc {
+  [_videoOutput setSampleBufferDelegate:nil queue:NULL];
+  if (_willResignObserver != nil) {
+    [NSNotificationCenter.defaultCenter removeObserver:_willResignObserver];
+  }
+  if (_didBecomeActiveObserver != nil) {
+    [NSNotificationCenter.defaultCenter removeObserver:_didBecomeActiveObserver];
+  }
 }
 
 // AVCaptureVideoDataOutputSampleBufferDelegate

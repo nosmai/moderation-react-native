@@ -10,6 +10,9 @@ import androidx.camera.view.PreviewView
 // and its surface is never created, which makes the capture session time out.
 // Re-applying measure+layout on every requestLayout keeps the surface sized.
 class NosmaiPreviewView(context: Context) : FrameLayout(context) {
+  var facing: String = "back"
+  var active: Boolean = true
+
   // TextureView (COMPATIBLE) composites inside the RN view tree; SurfaceView
   // (PERFORMANCE) renders in a separate window and shows black under RN.
   val previewView = PreviewView(context).apply {

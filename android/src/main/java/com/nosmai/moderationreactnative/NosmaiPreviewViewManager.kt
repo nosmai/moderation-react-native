@@ -22,7 +22,6 @@ class NosmaiPreviewViewManager :
   NosmaiPreviewManagerInterface<NosmaiPreviewView> {
 
   private val managerDelegate = NosmaiPreviewManagerDelegate(this)
-  private var facing = "back"
 
   override fun getName(): String = NAME
 
@@ -36,16 +35,30 @@ class NosmaiPreviewViewManager :
 
   override fun setFacing(view: NosmaiPreviewView, value: String?) {
     val next = value ?: "back"
-    if (next != facing) {
-      facing = next
+    if (next != view.facing) {
+      view.facing = next
+      if (view.active) {
+        (view.context as? ThemedReactContext)?.let { startCamera(it, view) }
+      }
+    }
+  }
+
+  override fun setActive(view: NosmaiPreviewView, value: Boolean) {
+    if (value == view.active) return
+    view.active = value
+    if (value) {
       (view.context as? ThemedReactContext)?.let { startCamera(it, view) }
+    } else {
+      NosmaiLiveCamera.stop()
     }
   }
 
   private fun startCamera(context: ThemedReactContext, view: NosmaiPreviewView) {
+    if (!view.active) return
     val owner = context.currentActivity as? LifecycleOwner ?: return
     val lens =
-      if (facing == "front") CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
+      if (view.facing == "front") CameraSelector.LENS_FACING_FRONT
+      else CameraSelector.LENS_FACING_BACK
     NosmaiLiveCamera.start(context, owner, view.previewView, lens) { result ->
       emitResult(context, view, result)
     }
@@ -53,6 +66,7 @@ class NosmaiPreviewViewManager :
 
   override fun onDropViewInstance(view: NosmaiPreviewView) {
     super.onDropViewInstance(view)
+    view.active = false
     NosmaiLiveCamera.stop()
   }
 
